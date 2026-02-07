@@ -63,3 +63,14 @@ def test_delete_account():
 
     check = requests.get(f"{BASE_URL}/{payload['pesel']}")
     assert check.status_code == 404
+
+def test_create_account_duplicate(test_account):
+    payload = {
+        "name": "Jane",
+        "surname": "Smith",
+        "pesel": test_account['pesel']
+    }
+
+    r = requests.post(BASE_URL, json=payload)
+    assert r.status_code == 409
+    assert r.json()["error"] == "Account with this PESEL already exists"

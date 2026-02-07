@@ -9,6 +9,7 @@ registry = AccountRegistry()
 @app.route("/api/accounts", methods=["POST"])
 def create_account():
     data = request.get_json()
+    account = PersonalAccount(data["name"], data["surname"], data["pesel"])
 
     if not data:
         return jsonify({"error": "Invalid JSON"}), 400
@@ -22,6 +23,9 @@ def create_account():
         data["surname"],
         data["pesel"]
     )
+
+    if not registry.add_account(account):
+        return jsonify({"error": "Account with this PESEL already exists"}), 409
 
     registry.add_account(account)
     return jsonify({"message": "Account created"}), 201
@@ -84,3 +88,28 @@ def delete_account(pesel):
 
     registry.accounts.remove(account)
     return jsonify({"message": "Account deleted"}), 200
+
+@app.route("/api/accounts/<pesel>/transfer", methods=['POST'])
+def transfer(pesel):
+    data = request.get_json()
+    account = registry.get_account_by_pesel(pesel)
+
+    if not account:
+        return jsonify({"message": "Account not found"}), 404
+
+    amount = data.get("amount")
+    t_type = data.get("type")
+
+    if t_type == "incoming":
+        account.receiveMoneyTransfer(amount)
+        return jsonify({"message": "Zlecenie przyjęto do realizacji"}), 200
+    elif t_type == "outgoing":
+        if amount > account.balance or amount <= 0:
+            return jsonify({"message": "Nieudana transakcja"}), 422
+        account.sendMoneyTransfer(amount)
+        return jsonify({"message": "Zlecenie przyjęto do realizacji"}), 200
+    elif t_type == "express":
+        account.sendExpressTransfer(amount)
+        return jsonify({"message": "Zlecenie przyjęto do realizacji"}), 200
+    else:
+        return jsonify({"message": "Nieznany typ przelewu"}), 400

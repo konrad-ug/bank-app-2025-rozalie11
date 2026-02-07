@@ -42,4 +42,30 @@ class TestAccountRegistry:
         registry.add_account(account2)
         assert registry.get_account_count() == 2
 
+    def test_add_account_unique(self, registry):
+        account1 = PersonalAccount("John", "Doe", "12345678901")
+        account2 = PersonalAccount("Jane", "Smith", "12345678901") 
+        
+        assert registry.add_account(account1) == True
+        assert registry.add_account(account2) == False  
+        assert registry.get_account_count() == 1
+
+    
+    def test_add_account_empty_registry(self):
+        registry = AccountRegistry()
+        account = PersonalAccount("Test", "User", "00000000000")
+        assert registry.add_account(account) is True
+        assert registry.get_account_count() == 1
+
+    def test_get_all_accounts_empty(self):
+        registry = AccountRegistry()
+        assert registry.get_all_accounts() == []
+
+    def test_get_account_count_empty(self):
+        registry = AccountRegistry()
+        assert registry.get_account_count() == 0
+
+    def test_get_account_by_pesel_empty(self):
+        registry = AccountRegistry()
+        assert registry.get_account_by_pesel("00000000000") is None
     
